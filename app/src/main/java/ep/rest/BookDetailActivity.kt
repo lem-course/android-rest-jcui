@@ -41,7 +41,7 @@ fun BookDetailScreen(viewModel: BookViewModel = viewModel()) {
 
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
-    // prikazu naloži knjigo
+    // ob prikazu naloži knjigo
     LaunchedEffect(Unit) { viewModel.get(activity.intent.getIntExtra("id", 0)) }
 
     Scaffold(
