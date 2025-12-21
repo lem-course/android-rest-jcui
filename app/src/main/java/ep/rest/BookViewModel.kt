@@ -9,16 +9,14 @@ import kotlinx.coroutines.launch
 import retrofit2.await
 import retrofit2.awaitResponse
 import java.util.Calendar
-import kotlin.text.split
-import kotlin.text.toInt
 
 class BookViewModel : ViewModel() {
     // Hrani vsebino obrazca
-    var book = mutableStateOf(Book())
+    val book = mutableStateOf(Book())
 
     // zaradi validacije hranimo ceno in leto posebej
-    var inputPrice = mutableStateOf("")
-    var inputYear = mutableStateOf("")
+    val inputPrice = mutableStateOf("")
+    val inputYear = mutableStateOf("")
 
     fun onTitleChange(newTitle: String) {
         book.value = book.value.copy(title = newTitle)
@@ -40,11 +38,9 @@ class BookViewModel : ViewModel() {
         book.value = book.value.copy(description = newDescription)
     }
 
-    var addResult = MutableStateFlow<Result<Int>?>(null)
-        private set
+    val addResult = MutableStateFlow<Result<Int>?>(null)
 
-    var editResult = MutableStateFlow<Result<Int>?>(null)
-        private set
+    val editResult = MutableStateFlow<Result<Int>?>(null)
 
     fun insert() {
         viewModelScope.launch(Dispatchers.IO) {
