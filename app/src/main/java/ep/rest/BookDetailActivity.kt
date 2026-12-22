@@ -43,19 +43,21 @@ fun BookDetailScreen(viewModel: BookViewModel = viewModel()) {
 
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
-    // prikazu naloži knjigo
+    // ob prikazu naloži knjigo
     LaunchedEffect(Unit) { viewModel.get(activity.intent.getIntExtra("id", 0)) }
 
-    // rezultat brisanja
+    // rezultat poizvedbe za dodajanje knjige
     val deleteResult = viewModel.deleteResult.collectAsState().value
     LaunchedEffect(deleteResult) {
         deleteResult?.let {
             if (it.isSuccess) {
-                // pojdimo na zacetno aktivnost
                 activity.startActivity(Intent(activity, MainActivity::class.java))
             } else if (it.isFailure) {
-                // prikažimo napako
-                Toast.makeText(activity, "Napaka: Brisanje ni uspelo", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    activity,
+                    "Napaka: ${it.exceptionOrNull()?.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
                 println("Failure: ${it.exceptionOrNull()?.message}")
             }
         }
@@ -109,7 +111,7 @@ fun BookDetailScreen(viewModel: BookViewModel = viewModel()) {
                 val dialog = AlertDialog.Builder(activity)
                 dialog.setTitle("Potrdi izbirs")
                 dialog.setMessage("Si prepričan?")
-                dialog.setPositiveButton("Briši") { _, _ -> viewModel.delete() }
+                dialog.setPositiveButton("Briši") { _, _ -> viewModel.delete(viewModel.book.value.id) }
                 dialog.setNegativeButton("Prekliči", null)
                 dialog.create().show()
             },

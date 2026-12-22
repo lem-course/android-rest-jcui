@@ -1,9 +1,15 @@
 package ep.rest
 
-import retrofit2.Call
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import retrofit2.http.*
+import retrofit2.http.DELETE
+import retrofit2.http.Field
+import retrofit2.http.FormUrlEncoded
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
 object BookService {
 
@@ -15,34 +21,35 @@ object BookService {
         }
 
         @GET("books")
-        fun getAll(): Call<List<Book>>
-
-        @GET("books/{id}")
-        fun get(@Path("id") id: Int): Call<Book>
+        suspend fun getAll(): List<Book>
 
         @DELETE("books/{id}")
-        fun delete(@Path("id") id: Int): Call<Unit>
+        suspend fun delete(@Path("id") id: Int): Unit
+
+        @GET("books/{id}")
+        suspend fun get(@Path("id") id: Int): Book
 
         @FormUrlEncoded
         @POST("books")
-        fun insert(
+        suspend fun insert(
             @Field("author") author: String,
             @Field("title") title: String,
             @Field("price") price: Double,
             @Field("year") year: Int,
             @Field("description") description: String
-        ): Call<Unit>
+        ): Response<Unit>
+        // vrnemo Response<Unit> ker bi radi sami prebrali polje Location iz odgovora
 
         @FormUrlEncoded
         @PUT("books/{id}")
-        fun update(
+        suspend fun update(
             @Path("id") id: Int,
             @Field("author") author: String,
             @Field("title") title: String,
             @Field("price") price: Double,
             @Field("year") year: Int,
             @Field("description") description: String
-        ): Call<Unit>
+        ): Unit
     }
 
     val instance: RestApi by lazy {
