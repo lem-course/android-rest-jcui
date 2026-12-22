@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -14,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -43,6 +45,23 @@ fun BookDetailScreen(viewModel: BookViewModel = viewModel()) {
 
     // ob prikazu naloži knjigo
     LaunchedEffect(Unit) { viewModel.get(activity.intent.getIntExtra("id", 0)) }
+
+    // rezultat poizvedbe za dodajanje knjige
+    val deleteResult = viewModel.deleteResult.collectAsState().value
+    LaunchedEffect(deleteResult) {
+        deleteResult?.let {
+            if (it.isSuccess) {
+                activity.startActivity(Intent(activity, MainActivity::class.java))
+            } else if (it.isFailure) {
+                Toast.makeText(
+                    activity,
+                    "Napaka: ${it.exceptionOrNull()?.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+                println("Failure: ${it.exceptionOrNull()?.message}")
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
