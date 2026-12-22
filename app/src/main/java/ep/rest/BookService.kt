@@ -16,8 +16,7 @@ object BookService {
 
         companion object {
             // TODO: Nastavite posredovanje števil vrat v programu VirtualBox
-            const val URL = "http://10.10.10.122/netbeans/mvc-rest/api/"
-//            const val URL = "http://10.0.2.2:8080/netbeans/mvc-rest/api/"
+            const val URL = "http://10.0.2.2:8080/netbeans/mvc-rest/api/"
         }
 
         @GET("books")
