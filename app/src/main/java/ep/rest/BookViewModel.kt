@@ -3,11 +3,9 @@ package ep.rest
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import retrofit2.await
-import retrofit2.awaitResponse
 import java.util.Calendar
 
 class BookViewModel : ViewModel() {
@@ -43,7 +41,7 @@ class BookViewModel : ViewModel() {
     val editResult = MutableStateFlow<Result<Int>?>(null)
 
     fun insert() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             try {
                 // nastavi ceno in leto
                 book.value = book.value.copy(price = inputPrice.value.toDoubleOrNull() ?: 0.0)
@@ -59,19 +57,24 @@ class BookViewModel : ViewModel() {
                     book.value.price,
                     book.value.year,
                     book.value.description
-                ).awaitResponse()
+                )
 
                 // Vnos uspel, sporočimo URL novega vira
                 if (response.isSuccessful && response.headers().get("Location") != null) {
 
                     val id = response.headers().get("Location")?.split("/".toRegex())
                         ?.dropLastWhile { it.isEmpty() }
-                        ?.toTypedArray()?.last()?.toInt()!!
-
-                    addResult.value = Result.success(id)
+                        ?.toTypedArray()?.lastOrNull()?.toIntOrNull()
+                    if (id == null) {
+                        addResult.value = Result.failure(Exception("Invalid ID"))
+                    } else {
+                        addResult.value = Result.success(id)
+                    }
                 } else { // Vnos ni uspel
                     addResult.value = Result.failure(Exception(response.message()))
                 }
+            } catch (e: CancellationException) {
+                throw e;
             } catch (e: Exception) {
                 addResult.value = Result.failure(e)
             }
@@ -79,31 +82,28 @@ class BookViewModel : ViewModel() {
     }
 
     fun edit() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             try {
                 // nastavi ceno in leto
-                book.value = book.value.copy(price = inputPrice.value.toDoubleOrNull() ?: 0.0)
                 book.value = book.value.copy(
+                    price = inputPrice.value.toDoubleOrNull() ?: 0.0,
                     year = inputYear.value.toIntOrNull() ?: Calendar.getInstance()
                         .get(Calendar.YEAR)
                 )
 
                 // Pošlji zahtevo
-                val response = BookService.instance.update(
+                BookService.instance.update(
                     book.value.id,
                     book.value.author,
                     book.value.title,
                     book.value.price,
                     book.value.year,
                     book.value.description
-                ).awaitResponse()
+                )
 
-                // Vnos uspel, sporočimo URL novega vira
-                if (response.isSuccessful) {
-                    editResult.value = Result.success(book.value.id)
-                } else { // Vnos ni uspel
-                    editResult.value = Result.failure(Exception(response.message()))
-                }
+                editResult.value = Result.success(book.value.id)
+            } catch (e: CancellationException) {
+                throw e;
             } catch (e: Exception) {
                 editResult.value = Result.failure(e)
             }
@@ -111,9 +111,9 @@ class BookViewModel : ViewModel() {
     }
 
     fun get(id: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             try {
-                book.value = BookService.instance.get(id).await()
+                book.value = BookService.instance.get(id)
                 inputPrice.value = book.value.price.toString()
                 inputYear.value = book.value.year.toString()
             } catch (e: Exception) {
