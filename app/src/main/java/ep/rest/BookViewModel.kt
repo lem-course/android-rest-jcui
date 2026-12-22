@@ -40,6 +40,8 @@ class BookViewModel : ViewModel() {
 
     val editResult = MutableStateFlow<Result<Int>?>(null)
 
+    val deleteResult = MutableStateFlow<Result<Unit>?>(null)
+
     fun insert() {
         viewModelScope.launch {
             try {
@@ -118,6 +120,20 @@ class BookViewModel : ViewModel() {
                 inputYear.value = book.value.year.toString()
             } catch (e: Exception) {
                 e.printStackTrace()
+            }
+        }
+    }
+
+    fun delete(id: Int) {
+        viewModelScope.launch {
+            try {
+                BookService.instance.delete(id)
+                deleteResult.value = Result.success(Unit)
+            } catch (e: CancellationException) {
+                throw e;
+            } catch (e: Exception) {
+                e.printStackTrace()
+                deleteResult.value = Result.failure(e)
             }
         }
     }

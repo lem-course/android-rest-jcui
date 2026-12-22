@@ -3,6 +3,7 @@ package ep.rest
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.DELETE
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
@@ -22,6 +23,9 @@ object BookService {
 
         @GET("books")
         suspend fun getAll(): List<Book>
+
+        @DELETE("books/{id}")
+        suspend fun delete(@Path("id") id: Int): Unit
 
         @GET("books/{id}")
         suspend fun get(@Path("id") id: Int): Book
