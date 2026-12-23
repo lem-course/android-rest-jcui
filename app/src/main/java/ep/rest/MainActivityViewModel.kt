@@ -8,14 +8,18 @@ import kotlinx.coroutines.launch
 
 
 class MainActivityViewModel : ViewModel() {
-    val books: MutableState<List<Book>> = mutableStateOf(emptyList())
+    val books = mutableStateOf(emptyList<Book>())
 
+    val isRefreshing = mutableStateOf(false)
     fun getAll() {
         viewModelScope.launch {
             try {
+                isRefreshing.value = true
                 books.value = BookService.instance.getAll()
             } catch (e: Exception) {
                 e.printStackTrace()
+            } finally {
+                isRefreshing.value = false
             }
         }
     }

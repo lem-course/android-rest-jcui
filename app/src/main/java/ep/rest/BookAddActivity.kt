@@ -19,6 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -27,13 +28,13 @@ class BookAddActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            AddBook()
+            BookAddRoute()
         }
     }
 }
 
 @Composable
-fun AddBook(viewModel: BookViewModel = viewModel()) {
+fun BookAddRoute(viewModel: BookViewModel = viewModel()) {
     // referenca na aktivnost
     val activity = LocalContext.current
 
@@ -112,7 +113,6 @@ fun BookForm(viewModel: BookViewModel = viewModel(), buttonFunction: () -> Unit)
                 .weight(1f)
                 .padding(vertical = 8.dp),
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Text),
-            maxLines = 5
         )
 
         Button(
@@ -124,4 +124,10 @@ fun BookForm(viewModel: BookViewModel = viewModel(), buttonFunction: () -> Unit)
             Text("Shrani")
         }
     }
+}
+
+@Preview
+@Composable
+private fun Preview() {
+    BookForm(BookViewModel(), {})
 }

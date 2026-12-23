@@ -33,26 +33,45 @@ class BookDetailActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            BookDetailScreen()
+            BookDetailsRoute()
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BookDetailScreen(viewModel: BookViewModel = viewModel()) {
-    // referenca na aktivnost
+fun BookDetailsRoute(viewModel: BookViewModel = viewModel()) {
     val activity = LocalContext.current as Activity
-
-    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     // ob prikazu naloži knjigo
     LaunchedEffect(Unit) { viewModel.get(activity.intent.getIntExtra("id", 0)) }
 
+    BookDetailsScreen(
+        viewModel.book.value,
+        {
+            val intent = Intent(activity, BookEditActivity::class.java)
+            intent.putExtra("id", viewModel.book.value.id)
+            activity.startActivity(intent)
+        },
+        {
+            val dialog = AlertDialog.Builder(activity)
+            dialog.setTitle("Potrdi izbirs")
+            dialog.setMessage("Si prepričan?")
+            dialog.setPositiveButton("Briši") { _, _ -> println("TODO: Brisanje!") }
+            dialog.setNegativeButton("Prekliči", null)
+            dialog.create().show()
+        }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BookDetailsScreen(book: Book, editClick: (Book) -> Unit, deleteClick: () -> Unit) {
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
     Scaffold(
         topBar = {
             LargeTopAppBar(
-                title = { Text(viewModel.book.value.title) },
+                title = { Text(book.title) },
                 scrollBehavior = scrollBehavior
             )
         },
@@ -65,7 +84,7 @@ fun BookDetailScreen(viewModel: BookViewModel = viewModel()) {
             ) {
                 item {
                     Text(
-                        text = viewModel.book.value.description,
+                        text = book.description,
                         fontSize = 18.sp,
                         modifier = Modifier.padding(16.dp)
                     )
@@ -76,11 +95,7 @@ fun BookDetailScreen(viewModel: BookViewModel = viewModel()) {
 
     Box(modifier = Modifier.fillMaxSize()) {
         FloatingActionButton(
-            onClick = {
-                val intent = Intent(activity, BookEditActivity::class.java)
-                intent.putExtra("id", viewModel.book.value.id)
-                activity.startActivity(intent)
-            },
+            onClick = { editClick(book) },
             modifier = Modifier
                 .padding(10.dp)
                 .align(Alignment.BottomEnd),
@@ -93,14 +108,7 @@ fun BookDetailScreen(viewModel: BookViewModel = viewModel()) {
         )
 
         FloatingActionButton(
-            onClick = {
-                val dialog = AlertDialog.Builder(activity)
-                dialog.setTitle("Potrdi izbirs")
-                dialog.setMessage("Si prepričan?")
-                dialog.setPositiveButton("Briši") { _, _ -> println("TODO: Brisanje!") }
-                dialog.setNegativeButton("Prekliči", null)
-                dialog.create().show()
-            },
+            onClick = deleteClick,
             modifier = Modifier
                 .padding(10.dp)
                 .align(Alignment.BottomStart),
@@ -117,5 +125,5 @@ fun BookDetailScreen(viewModel: BookViewModel = viewModel()) {
 @Preview
 @Composable
 private fun Preview() {
-    BookDetailScreen()
+    BookDetailsScreen(Book(1, "Na klancu", 1904, "Ivan Cankar", "Opis"), {}, {})
 }
