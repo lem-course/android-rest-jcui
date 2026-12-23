@@ -10,19 +10,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 class BookEditActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            EditBook()
+            BookEditRoute()
         }
     }
 }
 
 @Composable
-fun EditBook(viewModel: BookViewModel = viewModel()) {
+fun BookEditRoute(viewModel: BookViewModel = viewModel()) {
     // referenca na aktivnost
     val activity = LocalContext.current as Activity
 
@@ -52,4 +53,10 @@ fun EditBook(viewModel: BookViewModel = viewModel()) {
     }
 
     BookForm(viewModel, viewModel::edit)
+}
+
+@Preview
+@Composable
+private fun Preview() {
+    BookForm(BookViewModel(), {})
 }

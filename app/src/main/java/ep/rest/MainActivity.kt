@@ -15,10 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -33,41 +35,61 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            DisplayBooks()
+            BooksRoute()
         }
     }
 }
 
 @Composable
-fun DisplayBooks(viewModel: MainActivityViewModel = viewModel()) {
-    // referenca na aktivnost
-    val activity = LocalContext.current
+fun BooksRoute(viewModel: MainActivityViewModel = viewModel()) {
+    // referenca na konekst (aktivnost)
+    val context = LocalContext.current
 
     // takoj ob prikazu naloži knjige
     LaunchedEffect(Unit) { viewModel.getAll() }
 
     // Vmesnik
+    BooksScreen(
+        books = viewModel.books.value,
+        isRefreshing = viewModel.isRefreshing.value,
+        onAddClick = {
+            context.startActivity(Intent(context, BookAddActivity::class.java))
+        },
+        onBookClick = {
+            val intent = Intent(context, BookDetailActivity::class.java)
+            intent.putExtra("id", it.id)
+            context.startActivity(intent)
+        },
+        onRefresh = { viewModel.getAll() })
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BooksScreen(
+    books: List<Book>,
+    isRefreshing: Boolean,
+    onAddClick: () -> Unit,
+    onBookClick: (Book) -> Unit,
+    onRefresh: () -> Unit
+) {
+    // Vmesnik
     Scaffold(floatingActionButton = {
-        FloatingActionButton(onClick = {
-            activity.startActivity(Intent(activity, BookAddActivity::class.java))
-        }) {
+        FloatingActionButton(onClick = onAddClick) {
             Icon(Icons.Default.Add, contentDescription = "Dodaj")
         }
     }) { paddingValues ->
-        LazyColumn {
-            items(viewModel.books.value) {
-                Book(it, {
-                    val intent = Intent(activity, BookDetailActivity::class.java)
-                    intent.putExtra("id", it.id)
-                    activity.startActivity(intent)
-                }, paddingValues)
+        PullToRefreshBox(isRefreshing, onRefresh) {
+            LazyColumn {
+                items(books) {
+                    BookListItem(it, onClick = { onBookClick(it) }, paddingValues)
+                }
             }
         }
     }
 }
 
 @Composable
-fun Book(book: Book, onClick: () -> Unit, paddingValues: PaddingValues = PaddingValues()) {
+fun BookListItem(book: Book, onClick: () -> Unit, paddingValues: PaddingValues = PaddingValues()) {
     Column(
         modifier = Modifier
             .clickable { onClick() }
@@ -99,5 +121,9 @@ fun Book(book: Book, onClick: () -> Unit, paddingValues: PaddingValues = Padding
 @Preview
 @Composable
 private fun Show() {
-    DisplayBooks()
+    BooksScreen(
+        books = listOf(
+            Book(title = "Na klancu", author = "Ivan Cankar", price = 19.90),
+            Book(title = "Alamut", author = "Vladimir Bartol", price = 24.90)
+        ), false, {}, {}, {})
 }
